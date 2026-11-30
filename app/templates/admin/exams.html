@@ -1,0 +1,21 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Exams{% endblock %}
+{% block header_title %}Department Examinations{% endblock %}
+{% block content %}
+<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 dark:bg-slate-800 text-xs uppercase text-slate-500"><tr><th class="p-4">Exam</th><th class="p-4">Code</th><th class="p-4">Lecturer</th><th class="p-4">Submissions</th><th class="p-4">Status</th></tr></thead>
+    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+      {% for r in rows %}
+        <tr>
+          <td class="p-4 font-bold">{{ r.exam.title }}</td>
+          <td class="p-4 font-mono text-xs">{{ r.exam.access_code }}</td>
+          <td class="p-4">{{ r.teacher.name if r.teacher else '-' }}</td>
+          <td class="p-4">{{ r.sub_count }}</td>
+          <td class="p-4 uppercase text-xs font-bold">{{ r.exam.status }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

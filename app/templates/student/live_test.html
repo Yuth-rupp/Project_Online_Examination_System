@@ -1,0 +1,219 @@
+{% extends "layouts/student_base.html" %}
+{% block title %}Live Exam{% endblock %}
+{% block header_title %}{{ exam.title }}{% endblock %}
+{% block focus %}1{% endblock %}
+{% block main_width %}max-w-6xl{% endblock %}
+{% block page_header %}{% endblock %}
+{% block content %}
+<form method="POST" action="/student/history" id="examForm" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] items-start" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="exam_id" value="{{ exam.id }}">
+  <input type="hidden" name="session_id" value="{{ exam_session.id }}">
+
+  <div class="space-y-4 min-w-0">
+    <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-xs font-semibold uppercase tracking-wide" style="color: var(--muted);">Progress</div>
+        <div class="text-sm font-semibold"><span id="answeredCount">0</span> of {{ questions|length }} answered</div>
+      </div>
+      <div class="flex-1 min-w-[140px] max-w-xs"><div class="bar-track"><div id="progressBar" class="bar-fill" style="width:0%"></div></div></div>
+      <div id="saveStatus" class="text-xs flex items-center gap-1.5" style="color: var(--muted);"><i data-lucide="hard-drive" class="w-3.5 h-3.5"></i><span>Draft saves on this device</span></div>
+    </div>
+
+    {% for q in questions %}
+      <section id="question-{{ loop.index }}" data-qid="{{ q.id }}" class="card p-5 sm:p-6 space-y-4 scroll-mt-24" aria-labelledby="qt-{{ q.id }}">
+        <div class="flex items-center justify-between gap-3 text-xs">
+          <span id="qt-{{ q.id }}" class="badge badge-info">Question {{ loop.index }} · {{ q.question_type|upper }}</span>
+          <span class="font-medium" style="color: var(--muted);">{{ q.points }} pts</span>
+        </div>
+        <p class="text-[15px] leading-relaxed font-medium">{{ q.prompt }}</p>
+        {% if q.question_type == 'essay' %}
+          <textarea name="q_{{ q.id }}" rows="6" placeholder="Write your answer..." aria-label="Answer to question {{ loop.index }}" class="w-full rounded-lg border p-3 text-sm leading-relaxed"></textarea>
+        {% else %}
+          <div class="space-y-2" role="radiogroup">
+            {% for opt in (q.options or ['True', 'False']) %}
+              <label class="answer-option flex items-center gap-3 p-3.5 rounded-lg border cursor-pointer text-sm">
+                <input type="radio" name="q_{{ q.id }}" value="{{ opt }}" class="w-4 h-4">
+                <span>{{ opt }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </section>
+    {% endfor %}
+
+    <div class="card p-5 flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm" style="color: var(--muted);">Review your answers before submitting. You cannot change them afterwards.</p>
+      <button type="button" id="openSubmit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">Submit Examination</button>
+    </div>
+  </div>
+
+  <aside class="space-y-4 lg:sticky lg:top-20 order-first lg:order-none">
+    <div class="card p-5">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-semibold uppercase tracking-wide" style="color: var(--muted);">Time remaining</div>
+        <i data-lucide="timer" class="w-4 h-4" style="color: var(--muted);"></i>
+      </div>
+      <div id="timerDisplay" class="font-mono text-4xl font-bold mt-1 tabular-nums" role="timer" aria-live="off">{{ exam.duration_minutes }}:00</div>
+      <button type="button" id="openSubmit2" class="mt-4 w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">Submit Examination</button>
+    </div>
+
+    <div class="card p-5">
+      <div class="text-xs font-semibold uppercase tracking-wide mb-3" style="color: var(--muted);">Question navigator</div>
+      <div class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-2" id="qNav">
+        {% for q in questions %}
+          <a href="#question-{{ loop.index }}" data-nav="{{ q.id }}" class="q-chip" aria-label="Go to question {{ loop.index }}">{{ loop.index }}</a>
+        {% endfor %}
+      </div>
+      <div class="flex gap-4 mt-3 text-[11px]" style="color: var(--muted);">
+        <span class="flex items-center gap-1.5"><span class="q-chip-key"></span> Unanswered</span>
+        <span class="flex items-center gap-1.5"><span class="q-chip-key done"></span> Answered</span>
+      </div>
+    </div>
+
+    <div class="card p-4 space-y-2">
+      <div class="flex justify-between items-center text-xs font-semibold">
+        <span>Live proctoring</span>
+        <span id="flagBadge" class="badge badge-neutral">Flags: {{ exam_session.flag_count }}/{{ exam.max_flags_allowed }}</span>
+      </div>
+      <video id="liveCam" autoplay muted playsinline class="w-full h-32 rounded-lg bg-slate-900 object-cover"></video>
+      <canvas id="snapCanvas" width="320" height="240" class="hidden"></canvas>
+    </div>
+  </aside>
+</form>
+
+<div id="submitModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+  <div class="absolute inset-0 bg-slate-900/60" data-close></div>
+  <div class="dropdown relative w-full max-w-md p-6">
+    <div class="flex items-start gap-3">
+      <span class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="send" class="w-5 h-5"></i></span>
+      <div>
+        <h2 id="submitTitle" class="text-lg font-semibold">Submit your examination?</h2>
+        <p id="submitSummary" class="text-sm mt-1" style="color: var(--muted);"></p>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button type="button" data-close class="px-4 py-2 rounded-lg border text-sm font-semibold">Keep working</button>
+      <button type="button" id="confirmSubmit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Yes, submit</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .q-chip { display: flex; align-items: center; justify-content: center; height: 36px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--muted); background: var(--card); }
+  .q-chip:hover { border-color: var(--blue); color: var(--blue); }
+  .q-chip.done { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .q-chip-key { width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--border); display: inline-block; } .q-chip-key.done { background: var(--blue); border-color: var(--blue); }
+  .answer-option { border-color: var(--border); transition: background-color .12s, border-color .12s; }
+  .answer-option:hover { background: rgba(37,99,235,.05); }
+  .answer-option:has(input:checked) { border-color: var(--blue); background: rgba(37,99,235,.08); }
+  #submitModal.open { display: flex; }
+</style>
+
+<script>
+const csrf = document.querySelector('meta[name="csrf-token"]').content;
+const sessionId = {{ exam_session.id }};
+const proctorKey = {{ (exam_session.proctor_key or '')|tojson }};
+const maxFlags = {{ exam.max_flags_allowed }};
+let secs = {{ exam.duration_minutes * 60 }};
+
+setInterval(() => {
+  if (secs <= 0) { document.getElementById('examForm').submit(); return; }
+  secs--;
+  const m = String(Math.floor(secs / 60)).padStart(2, '0');
+  const s = String(secs % 60).padStart(2, '0');
+  const t = document.getElementById('timerDisplay');
+  t.textContent = `${m}:${s}`;
+  t.style.color = secs <= 300 ? '#DC2626' : '';
+}, 1000);
+
+async function logViolation(reason) {
+  const r = await fetch('/student/exams/log-violation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+    body: JSON.stringify({ session_id: sessionId, reason })
+  });
+  const d = await r.json();
+  if (d.flag_count !== undefined) {
+    document.getElementById('flagBadge').textContent = `Flags: ${d.flag_count}/${maxFlags}`;
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) logViolation('Tab switched during live exam'); });
+
+navigator.mediaDevices?.getUserMedia({ video: { width: 320, height: 240 }, audio: false }).then(stream => {
+  const v = document.getElementById('liveCam');
+  const c = document.getElementById('snapCanvas');
+  v.srcObject = stream;
+  setInterval(() => {
+    const ctx = c.getContext('2d');
+    ctx.drawImage(v, 0, 0, 320, 240);
+    fetch('/student/exams/stream-frame', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify({ proctor_key: proctorKey, session_id: sessionId, image: c.toDataURL('image/jpeg', 0.45) })
+    }).catch(() => {});
+  }, 6000);
+}).catch(() => {});
+
+/* Progress, question navigator, local draft and submit confirmation (presentation only) */
+(function () {
+  const form = document.getElementById('examForm');
+  const sections = Array.from(document.querySelectorAll('[data-qid]'));
+  const total = sections.length;
+  const draftKey = 'exam-draft-' + sessionId;
+  const status = document.querySelector('#saveStatus span');
+
+  function isAnswered(sec) {
+    const f = sec.querySelector('textarea');
+    if (f) return f.value.trim().length > 0;
+    return !!sec.querySelector('input[type=radio]:checked');
+  }
+  function refresh() {
+    let done = 0;
+    sections.forEach(sec => {
+      const ok = isAnswered(sec); if (ok) done++;
+      const chip = document.querySelector(`[data-nav="${sec.dataset.qid}"]`);
+      if (chip) chip.classList.toggle('done', ok);
+    });
+    document.getElementById('answeredCount').textContent = done;
+    document.getElementById('progressBar').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    return done;
+  }
+  function saveDraft() {
+    try {
+      const data = {};
+      form.querySelectorAll('textarea, input[type=radio]:checked').forEach(el => { data[el.name] = el.value; });
+      localStorage.setItem(draftKey, JSON.stringify(data));
+      status.textContent = 'Draft saved on this device · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { status.textContent = 'Draft could not be saved'; }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey) || '{}');
+    Object.keys(saved).forEach(name => {
+      const els = form.querySelectorAll(`[name="${name}"]`);
+      els.forEach(el => { if (el.type === 'radio') el.checked = (el.value === saved[name]); else el.value = saved[name]; });
+    });
+  } catch (e) {}
+  form.addEventListener('input', () => { refresh(); saveDraft(); });
+  form.addEventListener('change', () => { refresh(); saveDraft(); });
+  form.addEventListener('submit', () => { try { localStorage.removeItem(draftKey); } catch (e) {} });
+  refresh();
+
+  const modal = document.getElementById('submitModal');
+  function openModal() {
+    const done = refresh(), left = total - done;
+    document.getElementById('submitSummary').textContent = left > 0
+      ? `You have ${left} unanswered question${left === 1 ? '' : 's'}. Once submitted, your answers cannot be changed.`
+      : 'All questions are answered. Once submitted, your answers cannot be changed.';
+    modal.classList.add('open'); document.getElementById('confirmSubmit').focus();
+  }
+  ['openSubmit', 'openSubmit2'].forEach(id => document.getElementById(id).addEventListener('click', openModal));
+  modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => modal.classList.remove('open')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+  document.getElementById('confirmSubmit').addEventListener('click', () => {
+    try { localStorage.removeItem(draftKey); } catch (e) {}
+    form.submit();
+  });
+})();
+</script>
+{% endblock %}

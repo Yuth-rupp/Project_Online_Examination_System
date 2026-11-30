@@ -1,0 +1,17 @@
+{% extends "layouts/teacher_base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block header_title %}Exam Performance Analytics{% endblock %}
+{% block content %}
+<div class="grid gap-4 md:grid-cols-2">
+  {% for s in stats %}
+    <div class="rounded-2xl bg-white border border-slate-200 p-5">
+      <div class="font-bold text-base">{{ s.title }}</div>
+      <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div class="p-3 rounded-xl bg-slate-50"><div class="text-[11px] text-slate-400">Submissions</div><div class="text-xl font-black">{{ s.count }}</div></div>
+        <div class="p-3 rounded-xl bg-blue-50"><div class="text-[11px] text-blue-600">Avg Score</div><div class="text-xl font-black text-blue-700">{{ s.avg }}%</div></div>
+        <div class="p-3 rounded-xl bg-emerald-50"><div class="text-[11px] text-emerald-600">Pass Rate</div><div class="text-xl font-black text-emerald-700">{{ s.pass_rate }}%</div></div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

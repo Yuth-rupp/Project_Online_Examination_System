@@ -1,0 +1,15 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}Reports{% endblock %}
+{% block header_title %}Platform Reports & Department Breakdown{% endblock %}
+{% block content %}
+<div class="grid sm:grid-cols-2 gap-4">
+  <div class="rounded-2xl bg-white border p-5"><div class="text-xs uppercase font-bold text-slate-400">Total Passed Submissions</div><div class="text-3xl font-black text-emerald-600 mt-1">{{ passed }}</div></div>
+  <div class="rounded-2xl bg-white border p-5"><div class="text-xs uppercase font-bold text-slate-400">Total Not Passed</div><div class="text-3xl font-black text-rose-600 mt-1">{{ failed }}</div></div>
+</div>
+<div class="rounded-2xl bg-white border p-5 space-y-2">
+  <h3 class="font-bold text-sm">Departments Summary</h3>
+  {% for d in dept_stats %}
+    <div class="flex justify-between p-3 rounded-xl bg-slate-50 text-sm"><strong>{{ d.name }}</strong><span>{{ d.users }} users · {{ d.courses }} courses</span></div>
+  {% endfor %}
+</div>
+{% endblock %}

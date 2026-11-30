@@ -1,0 +1,43 @@
+{% extends "layouts/student_base.html" %}
+{% block title %}Exam Feedback{% endblock %}
+{% block header_title %}Submission Review & Rubric Breakdown{% endblock %}
+{% block content %}
+<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-wrap justify-between items-center gap-4">
+  <div>
+    <h2 class="text-xl font-bold">{{ exam.title if exam else 'Exam' }}</h2>
+    <p class="text-xs text-slate-500 mt-1">Status: {{ sub.grading_status|replace('_', ' ')|title }} · Feedback: {{ sub.teacher_feedback or 'Pending lecturer comment' }}</p>
+  </div>
+  <div class="text-right">
+    <div class="text-3xl font-black {{ 'text-emerald-600' if sub.is_passed else 'text-amber-600' }}">{{ sub.percentage }}%</div>
+    <div class="text-xs text-slate-500">{{ sub.earned_points }} / {{ sub.total_points }} pts</div>
+  </div>
+</div>
+
+{% if sub.grading_rubric %}
+  <div class="grid grid-cols-3 gap-4">
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 text-center">
+      <div class="text-xs text-slate-400 uppercase font-bold">Accuracy</div>
+      <div class="text-2xl font-black text-indigo-600">{{ sub.grading_rubric.accuracy }} / {{ rubric_max.accuracy }}</div>
+    </div>
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 text-center">
+      <div class="text-xs text-slate-400 uppercase font-bold">Depth</div>
+      <div class="text-2xl font-black text-indigo-600">{{ sub.grading_rubric.depth }} / {{ rubric_max.depth }}</div>
+    </div>
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 text-center">
+      <div class="text-xs text-slate-400 uppercase font-bold">Clarity</div>
+      <div class="text-2xl font-black text-indigo-600">{{ sub.grading_rubric.clarity }} / {{ rubric_max.clarity }}</div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="space-y-3">
+  {% for a in answers %}
+    {% set q = q_map.get(a.question_id) %}
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+      <div class="text-xs font-bold text-indigo-600">{{ q.question_type|upper if q else '' }} · {{ a.points_awarded }}/{{ q.points if q else 0 }} pts</div>
+      <div class="font-medium text-sm mt-1">{{ q.prompt if q else '' }}</div>
+      <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs">{{ a.response_text or '(No response)' }}</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

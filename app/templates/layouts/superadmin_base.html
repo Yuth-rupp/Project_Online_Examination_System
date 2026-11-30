@@ -1,0 +1,22 @@
+{% extends "layouts/_shell.html" %}
+{% import "layouts/_macros.html" as nav %}
+{% block home_url %}/super-admin/dashboard{% endblock %}
+{% block role_label %}Super Admin{% endblock %}
+{% block sidebar_nav %}
+  {{ nav.group('Platform') }}
+  {{ nav.item(active_nav, 'dashboard', '/super-admin/dashboard', 'layout-dashboard', 'Dashboard') }}
+  {{ nav.item(active_nav, 'monitoring', '/super-admin/monitoring', 'monitor-dot', 'Live Monitoring', 'LIVE', 'live') }}
+  {{ nav.item(active_nav, 'reports', '/super-admin/reports', 'chart-pie', 'Reports & Analytics') }}
+  {{ nav.group('Administration') }}
+  {{ nav.item(active_nav, 'users', '/super-admin/admins', 'users', 'User Management') }}
+  {{ nav.item(active_nav, 'password_requests', '/super-admin/password-requests', 'key-round', 'Password Requests') }}
+  {{ nav.item(active_nav, 'institutions', '/super-admin/institutions', 'landmark', 'Institutions') }}
+  {{ nav.item(active_nav, 'departments', '/super-admin/departments', 'building-2', 'Departments') }}
+  {{ nav.item(active_nav, 'exams', '/super-admin/exams', 'file-check', 'Exams Oversight') }}
+  {{ nav.group('Security & System') }}
+  {{ nav.item(active_nav, 'audit_logs', '/super-admin/audit-logs', 'shield-check', 'Audit Trails') }}
+  {{ nav.item(active_nav, 'backups', '/super-admin/backups', 'database', 'Database & Backup') }}
+  {{ nav.item(active_nav, 'settings', '/super-admin/settings', 'sliders-horizontal', 'Global Settings') }}
+{% endblock %}
+{% block profile_links %}<a href="/super-admin/settings" class="menu-item"><i data-lucide="settings" class="w-4 h-4"></i> Global settings</a>{% endblock %}
+{% block page_desc %}{% set d = {'dashboard': 'Platform-wide statistics and live activity across every institution.', 'monitoring': 'Live view of examination sessions across the platform.', 'exams': 'Oversight of examinations on the platform.', 'reports': 'Platform reports and analytics.', 'users': 'Manage administrator and user accounts.', 'password_requests': 'Approve or reject credential reset requests.', 'institutions': 'Institutions registered on the platform.', 'departments': 'Departments within each institution.', 'audit_logs': 'Immutable record of security and administrative actions.', 'backups': 'Database health and backup operations.', 'settings': 'Global platform configuration.'} %}{{ d.get(active_nav, '') }}{% endblock %}

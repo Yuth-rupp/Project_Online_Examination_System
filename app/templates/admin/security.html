@@ -1,0 +1,13 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Security Logs{% endblock %}
+{% block header_title %}Security & Proctoring Audit Stream{% endblock %}
+{% block content %}
+<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-2 text-xs">
+  {% for l in logs %}
+    <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+      <span><strong>{{ l.action }}</strong> · {{ l.actor_email }} ({{ l.actor_role }})</span>
+      <span class="font-mono text-slate-400">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

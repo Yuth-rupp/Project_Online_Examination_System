@@ -1,0 +1,58 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}Command Center{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+{% block page_header %}
+<div>
+  <h1 class="page-title">Platform overview</h1>
+  <p class="page-desc">Platform-wide statistics and live activity across every institution.</p>
+</div>
+{% endblock %}
+{% block content %}
+{% set items = [('Institutions', kpis.institutions, 'landmark', ''), ('Departments', kpis.departments, 'building-2', 'background: var(--teal);'), ('Users', kpis.users, 'users', ''), ('Exams', kpis.exams, 'file-check', 'background: var(--teal);'), ('Submissions', kpis.submissions, 'send', ''), ('Pwd requests', kpis.pending_pwd_requests, 'key-round', 'background: var(--warning);')] %}
+<div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+  {% for label, val, icon, tone in items %}
+    <div class="card stat-card p-4">
+      <div class="flex items-center justify-between"><span class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--muted);">{{ label }}</span><i data-lucide="{{ icon }}" class="w-4 h-4" style="color: var(--muted);"></i></div>
+      <div class="text-2xl font-bold mt-2">{{ val }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="grid gap-4 lg:grid-cols-3">
+  <div class="card p-5">
+    <h2 class="font-semibold text-[15px] mb-4">Platform composition</h2>
+    {% set peak = [kpis.institutions, kpis.departments, kpis.users, kpis.exams, kpis.submissions, kpis.pending_pwd_requests, 1]|max %}
+    <div class="space-y-3.5 text-xs">
+      {% for label, val, icon, tone in items %}
+        <div><div class="flex justify-between mb-1.5"><span class="font-medium">{{ label }}</span><span class="font-semibold">{{ val }}</span></div><div class="bar-track"><div class="bar-fill" style="width: {{ (val / peak * 100)|round(1) }}%; {{ tone }}"></div></div></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card p-5 lg:col-span-2">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold text-[15px]">Live activity feed</h2>
+      <span class="badge badge-success"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> Auto-refreshing</span>
+    </div>
+    <div id="liveFeed" class="space-y-2 text-xs max-h-[420px] overflow-y-auto">
+      {% for r in feed %}
+        <div class="flex justify-between gap-3 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800">
+          <span class="min-w-0 truncate"><strong class="text-blue-700 dark:text-blue-400">{{ r.action }}</strong> · {{ r.actor_email }} ({{ r.actor_role }})</span>
+          <span class="font-mono shrink-0" style="color: var(--muted);">{{ r.created_at.strftime('%H:%M:%S') }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<script>
+setInterval(async () => {
+  const rows = await fetch('/super-admin/live-feed').then(r => r.json()).catch(() => []);
+  if (!rows.length) return;
+  document.getElementById('liveFeed').innerHTML = rows.map(r => `
+    <div class="flex justify-between gap-3 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800">
+      <span class="min-w-0 truncate"><strong class="text-blue-700 dark:text-blue-400">${r.action}</strong> · ${r.actor_email} (${r.actor_role})</span>
+      <span class="font-mono shrink-0" style="color: var(--muted);">${r.created_at}</span>
+    </div>`).join('');
+}, 5000);
+</script>
+{% endblock %}

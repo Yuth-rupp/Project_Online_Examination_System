@@ -1,0 +1,78 @@
+{% extends "layouts/teacher_base.html" %}
+{% block title %}Live Monitoring{% endblock %}
+{% block header_title %}Live Proctoring & Handshake Command{% endblock %}
+{% block content %}
+<div class="flex flex-wrap justify-between items-center gap-3">
+  <div class="text-xs text-slate-500">Polling every 4 seconds for pending Proctor Keys, live webcam snapshots, and tab-switch cheat alerts.</div>
+  <div class="flex gap-2">
+    <a href="/teacher/monitoring/export-log" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Export Session CSV</a>
+    <form method="POST" action="/teacher/monitoring/end-exam">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">End All Active Sessions</button>
+    </form>
+  </div>
+</div>
+
+<div class="rounded-2xl bg-white border border-slate-200 p-5">
+  <h2 class="font-bold text-sm mb-3">Pending Proctor Handshake Approvals</h2>
+  <div id="pendingKeysBox" class="space-y-2 text-xs text-slate-500">Waiting for students to click "Turn On Camera & Register Key"...</div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-5">
+    <h2 class="font-bold text-sm mb-3">Live Student Camera Grid</h2>
+    <div id="framesGrid" class="grid sm:grid-cols-2 gap-4 text-xs text-slate-400">No active camera feeds yet.</div>
+  </div>
+  <div class="rounded-2xl bg-white border border-slate-200 p-5">
+    <h2 class="font-bold text-sm mb-3 text-red-600">Real-Time Cheat Alerts</h2>
+    <div id="alertsBox" class="space-y-2 text-xs text-slate-400">No violation flags recorded.</div>
+  </div>
+</div>
+
+<script>
+const csrf = document.querySelector('meta[name="csrf-token"]').content;
+async function decideKey(key, decision) {
+  await fetch('/teacher/monitoring/approve-proctor-key', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+    body: JSON.stringify({ proctor_key: key, decision })
+  });
+  pollAll();
+}
+async function pollAll() {
+  const [keys, frames, alerts] = await Promise.all([
+    fetch('/teacher/monitoring/pending-keys').then(r => r.json()),
+    fetch('/teacher/monitoring/latest-frames').then(r => r.json()),
+    fetch('/teacher/monitoring/cheat-alerts').then(r => r.json()),
+  ]);
+  const kb = document.getElementById('pendingKeysBox');
+  kb.innerHTML = keys.length ? keys.map(k => `
+    <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
+      <div><strong>${k.student_name}</strong> (${k.institutional_id}) — <code>${k.proctor_key}</code></div>
+      <div class="flex gap-2">
+        <button onclick="decideKey('${k.proctor_key}','approved')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">Approve</button>
+        <button onclick="decideKey('${k.proctor_key}','denied')" class="px-3 py-1 rounded-lg bg-red-600 text-white font-bold">Deny</button>
+      </div>
+    </div>`).join('') : '<div class="text-slate-400">No pending handshake keys.</div>';
+
+  const fg = document.getElementById('framesGrid');
+  fg.innerHTML = frames.length ? frames.map(f => `
+    <div class="border rounded-xl overflow-hidden bg-slate-50">
+      <img src="${f.image}" class="w-full h-40 object-cover bg-slate-900">
+      <div class="p-2.5 flex justify-between items-center">
+        <div><div class="font-bold text-slate-800">${f.student_name}</div><div class="text-[11px]">${f.institutional_id}</div></div>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${f.flag_count > 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${f.flag_count} flags</span>
+      </div>
+    </div>`).join('') : '<div class="text-slate-400">No active camera feeds yet.</div>';
+
+  const ab = document.getElementById('alertsBox');
+  ab.innerHTML = alerts.length ? alerts.map(a => `
+    <div class="p-2.5 rounded-xl bg-red-50 border border-red-100 text-red-800">
+      <div class="font-bold">${a.student_name} (${a.flag_count} flags)</div>
+      <div>${a.reason}</div>
+    </div>`).join('') : '<div class="text-slate-400">No violation flags recorded.</div>';
+}
+pollAll();
+setInterval(pollAll, 4000);
+</script>
+{% endblock %}

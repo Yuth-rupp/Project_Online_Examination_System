@@ -1,0 +1,22 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}Database & Backup{% endblock %}
+{% block header_title %}Database Snapshots & Portable Export{% endblock %}
+{% block content %}
+<div class="flex flex-wrap gap-3">
+  <form method="POST" action="/super-admin/backups/trigger">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Create Snapshot Record</button>
+  </form>
+  <a href="/super-admin/backups/export-json" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Download Portable JSON Backup</a>
+</div>
+<div class="space-y-2">
+  {% for s in snapshots %}
+    <div class="rounded-2xl bg-white border p-4 flex justify-between text-xs">
+      <div><strong>{{ s.snapshot_code }}</strong> · Triggered by {{ s.triggered_by }}</div>
+      <div class="font-mono text-emerald-700">{{ s.status|upper }} · {{ s.size_kb }} KB</div>
+    </div>
+  {% else %}
+    <div class="rounded-2xl bg-white border p-6 text-center text-xs text-slate-400">No snapshots recorded yet. Click "Create Snapshot Record" above.</div>
+  {% endfor %}
+</div>
+{% endblock %}

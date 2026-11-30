@@ -1,0 +1,30 @@
+{% extends "layouts/student_base.html" %}
+{% block title %}My Exams{% endblock %}
+{% block header_title %}Published Examinations{% endblock %}
+{% block content %}
+<form method="POST" action="/student/verify-code" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap gap-3 items-center justify-between">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="text-sm font-semibold">Have an Access Code? Unlock any published exam immediately:</div>
+  <div class="flex gap-2">
+    <input name="access_code" required placeholder="e.g. EXAM2026" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm uppercase">
+    <button class="brand-gradient text-white px-4 py-2 rounded-xl text-sm font-semibold">Unlock</button>
+  </div>
+</form>
+
+<div class="grid gap-4 md:grid-cols-2">
+  {% for row in exam_rows %}
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+      <div class="text-xs font-bold text-indigo-600">{{ row.course.code if row.course else '' }}</div>
+      <h3 class="font-bold text-lg mt-1">{{ row.exam.title }}</h3>
+      <p class="text-xs text-slate-500 mt-1">{{ row.exam.duration_minutes }} mins · Pass: {{ row.exam.passing_score_pct }}% · {{ row.question_count }} questions</p>
+      <div class="mt-4">
+        {% if row.submission %}
+          <a href="/student/review-feedback/{{ row.submission.id }}" class="inline-block px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">Completed ({{ row.submission.percentage }}%) — Review</a>
+        {% else %}
+          <a href="/student/exam/verification?exam_id={{ row.exam.id }}" class="inline-block brand-gradient text-white px-4 py-2 rounded-xl text-xs font-bold">Start Pre-Exam Verification →</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

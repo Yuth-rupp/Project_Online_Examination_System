@@ -1,0 +1,14 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}Audit Trails{% endblock %}
+{% block header_title %}Immutable Audit Trails{% endblock %}
+{% block content %}
+<div class="flex justify-end"><a href="/super-admin/audit-logs/export" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Export Audit CSV</a></div>
+<div class="rounded-2xl bg-white border p-5 space-y-2 text-xs">
+  {% for l in logs %}
+    <div class="flex justify-between p-2.5 rounded-xl bg-slate-50">
+      <span><strong>{{ l.action }}</strong> · {{ l.actor_email }} ({{ l.actor_role }}) · {{ l.model_type or '' }} {{ l.model_id or '' }}</span>
+      <span class="font-mono text-slate-400">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

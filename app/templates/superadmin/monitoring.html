@@ -1,0 +1,22 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}Live Monitoring{% endblock %}
+{% block header_title %}Global Proctoring Oversight{% endblock %}
+{% block content %}
+<div class="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Student</th><th class="p-4">Exam</th><th class="p-4">Status</th><th class="p-4">Flags</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for r in rows %}
+        <tr>
+          <td class="p-4 font-bold">{{ r.student.name if r.student else '' }}</td>
+          <td class="p-4">{{ r.exam.title if r.exam else '' }}</td>
+          <td class="p-4 uppercase text-xs font-bold">{{ r.session.status }}</td>
+          <td class="p-4 font-mono">{{ r.session.flag_count }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="p-6 text-center text-slate-400">No proctoring sessions recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

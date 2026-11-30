@@ -1,0 +1,24 @@
+{% extends "layouts/student_base.html" %}
+{% block title %}Exam History{% endblock %}
+{% block header_title %}My Exam Submissions & Scores{% endblock %}
+{% block content %}
+<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 dark:bg-slate-800 text-xs uppercase text-slate-500">
+      <tr><th class="p-4">Exam</th><th class="p-4">Score</th><th class="p-4">Status</th><th class="p-4">Action</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+      {% for r in rows %}
+        <tr>
+          <td class="p-4 font-semibold">{{ r.exam.title if r.exam else 'Exam' }}</td>
+          <td class="p-4 font-bold">{{ r.sub.earned_points }}/{{ r.sub.total_points }} ({{ r.sub.percentage }}%)</td>
+          <td class="p-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ 'bg-emerald-100 text-emerald-700' if r.sub.is_passed else 'bg-amber-100 text-amber-700' }}">{{ r.sub.grading_status|replace('_', ' ')|title }}</span></td>
+          <td class="p-4"><a href="/student/review-feedback/{{ r.sub.id }}" class="text-indigo-600 font-semibold hover:underline">Review Feedback</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="p-6 text-center text-slate-400">No exam submissions yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

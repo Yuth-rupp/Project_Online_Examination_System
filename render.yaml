@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: examsystem-secure
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: ENVIRONMENT
+        value: "production"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: examsystem-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AUTO_SEED_DEMO
+        value: "true"
+
+databases:
+  - name: examsystem-db
+    plan: free

@@ -1,0 +1,15 @@
+{% extends "layouts/_shell.html" %}
+{% import "layouts/_macros.html" as nav %}
+{% block home_url %}/student/dashboard{% endblock %}
+{% block role_label %}Student Portal{% endblock %}
+{% block sidebar_nav %}
+  {{ nav.group('Learning') }}
+  {{ nav.item(active_nav, 'dashboard', '/student/dashboard', 'layout-dashboard', 'Dashboard') }}
+  {{ nav.item(active_nav, 'exams', '/student/exams', 'file-text', 'My Exams') }}
+  {{ nav.item(active_nav, 'history', '/student/history', 'history', 'Exam History') }}
+  {{ nav.group('Account') }}
+  {{ nav.item(active_nav, 'support', '/student/support', 'life-buoy', 'Support') }}
+  {{ nav.item(active_nav, 'settings', '/student/settings', 'settings', 'Settings') }}
+{% endblock %}
+{% block profile_links %}<a href="/student/settings" class="menu-item"><i data-lucide="user-cog" class="w-4 h-4"></i> Profile &amp; settings</a><a href="/student/history" class="menu-item"><i data-lucide="history" class="w-4 h-4"></i> Exam history</a>{% endblock %}
+{% block page_desc %}{% set d = {'dashboard': 'Your enrolled courses, scores and upcoming examinations at a glance.', 'exams': 'Examinations available to you and their current status.', 'history': 'Every examination you have submitted and its outcome.', 'support': 'Contact your institution for help with an examination.', 'settings': 'Manage your profile and security preferences.'} %}{{ d.get(active_nav, '') }}{% endblock %}

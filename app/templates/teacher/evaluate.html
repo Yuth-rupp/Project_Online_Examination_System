@@ -1,0 +1,44 @@
+{% extends "layouts/teacher_base.html" %}
+{% block title %}Evaluate Submission{% endblock %}
+{% block header_title %}Rubric Evaluator — {{ student.name if student else '' }}{% endblock %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2 space-y-4">
+    {% for a in answers %}
+      {% set q = q_map.get(a.question_id) %}
+      <div class="rounded-2xl bg-white border border-slate-200 p-5">
+        <div class="flex justify-between text-xs font-bold text-blue-600">
+          <span>{{ q.question_type|upper if q else '' }}</span>
+          <span>Auto: {{ a.points_awarded }}/{{ q.points if q else 0 }} pts</span>
+        </div>
+        <p class="font-semibold text-sm mt-1">{{ q.prompt if q else '' }}</p>
+        <div class="mt-2 p-3 rounded-xl bg-slate-50 text-sm whitespace-pre-wrap">{{ a.response_text or '(No answer)' }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <form method="POST" action="/teacher/grading/store/{{ sub.id }}" class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4 h-fit sticky top-24">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h2 class="font-bold text-base">Essay Rubric (Exact Split: {{ rubric.total }} pts)</h2>
+    <p class="text-xs text-slate-500">MCQ/TF Auto Score: <strong>{{ sub.mcq_points }} pts</strong></p>
+
+    <div>
+      <label class="flex justify-between text-xs font-bold mb-1"><span>Accuracy (40%)</span><span>Max {{ rubric.accuracy }}</span></label>
+      <input type="number" step="0.5" min="0" max="{{ rubric.accuracy }}" name="accuracy" value="{{ saved_rubric.accuracy }}" class="w-full px-3 py-2 rounded-xl border text-sm">
+    </div>
+    <div>
+      <label class="flex justify-between text-xs font-bold mb-1"><span>Depth (40%)</span><span>Max {{ rubric.depth }}</span></label>
+      <input type="number" step="0.5" min="0" max="{{ rubric.depth }}" name="depth" value="{{ saved_rubric.depth }}" class="w-full px-3 py-2 rounded-xl border text-sm">
+    </div>
+    <div>
+      <label class="flex justify-between text-xs font-bold mb-1"><span>Clarity (20%)</span><span>Max {{ rubric.clarity }}</span></label>
+      <input type="number" step="0.5" min="0" max="{{ rubric.clarity }}" name="clarity" value="{{ saved_rubric.clarity }}" class="w-full px-3 py-2 rounded-xl border text-sm">
+    </div>
+    <div>
+      <label class="block text-xs font-bold mb-1">Teacher Feedback</label>
+      <textarea name="teacher_feedback" rows="3" class="w-full px-3 py-2 rounded-xl border text-sm">{{ sub.teacher_feedback }}</textarea>
+    </div>
+    <button class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Save & Publish Final Grade</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Settings{% endblock %}
+{% block header_title %}Admin Exam Rules & Password{% endblock %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-2">
+  <form method="POST" action="/admin/settings/rules" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h2 class="font-bold text-base">Live Proctoring Rules</h2>
+    <div><label class="block text-xs font-bold mb-1">Max Cheat Flags Allowed</label><input type="number" name="max_cheat_flags" value="{{ max_cheat_flags }}" class="w-full px-3 py-2 rounded-xl border text-sm dark:bg-slate-800"></div>
+    <div><label class="block text-xs font-bold mb-1">Frame Poll Interval (seconds)</label><input type="number" name="proctor_poll_interval_sec" value="{{ proctor_poll_interval_sec }}" class="w-full px-3 py-2 rounded-xl border text-sm dark:bg-slate-800"></div>
+    <button class="admin-brand-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold">Save Rules</button>
+  </form>
+  <form method="POST" action="/admin/settings/password" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h2 class="font-bold text-base">Change Password</h2>
+    <input type="password" name="current_password" required placeholder="Current Password" class="w-full px-3 py-2 rounded-xl border text-sm dark:bg-slate-800">
+    <input type="password" name="new_password" minlength="8" required placeholder="New Password" class="w-full px-3 py-2 rounded-xl border text-sm dark:bg-slate-800">
+    <button class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">Update Password</button>
+  </form>
+</div>
+{% endblock %}

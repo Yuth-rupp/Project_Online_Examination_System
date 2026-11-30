@@ -1,0 +1,11 @@
+{% macro group(title) -%}
+<p class="nav-group">{{ title }}</p>
+{%- endmacro %}
+
+{% macro item(active, key, url, icon, label, badge='', tone='') -%}
+<a href="{{ url }}" data-nav-link data-label="{{ label }}" title="{{ label }}" class="nav-item {{ 'is-active' if active == key else '' }}"{% if active == key %} aria-current="page"{% endif %}>
+  <i data-lucide="{{ icon }}" class="nav-ico"></i>
+  <span class="nav-label">{{ label }}</span>
+  {% if badge != '' %}<span class="nav-badge {{ tone }}">{{ badge }}</span>{% endif %}
+</a>
+{%- endmacro %}

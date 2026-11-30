@@ -1,0 +1,4 @@
+question_type,prompt,options,correct_answer,difficulty,points,essay_rubric
+mcq,"Which SQL clause filters grouped rows?","WHERE|HAVING|ORDER BY|LIMIT",HAVING,easy,5,
+true_false,"CSRF tokens protect cookie-authenticated forms from cross-site request forgery.","True|False",True,easy,5,
+essay,"Explain how a proctor key handshake and CSRF protection strengthen an online exam platform.",,"",medium,10,

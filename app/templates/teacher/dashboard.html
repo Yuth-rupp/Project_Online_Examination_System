@@ -1,0 +1,52 @@
+{% extends "layouts/teacher_base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block header_title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="card stat-card p-5"><div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wide" style="color: var(--muted);">My exams</span><i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i></div><div class="text-3xl font-bold text-blue-600 mt-2">{{ exams|length }}</div></div>
+  <div class="card stat-card p-5"><div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wide" style="color: var(--muted);">Pending grading</span><i data-lucide="clipboard-check" class="w-4 h-4 text-amber-500"></i></div><div class="text-3xl font-bold text-amber-600 mt-2">{{ pending_count }}</div></div>
+  <div class="card stat-card p-5"><div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wide" style="color: var(--muted);">Active sessions</span><i data-lucide="radio" class="w-4 h-4 text-emerald-600"></i></div><div class="text-3xl font-bold text-emerald-600 mt-2">{{ active_sessions }}</div></div>
+  <div class="card stat-card p-5"><div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wide" style="color: var(--muted);">Avg class score</span><i data-lucide="gauge" class="w-4 h-4 text-teal-600"></i></div><div class="text-3xl font-bold mt-2">{{ avg_score }}%</div></div>
+</div>
+
+<div class="flex flex-wrap gap-2">
+  <a href="/teacher/question-bank" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg brand-gradient text-white text-sm font-semibold"><i data-lucide="plus" class="w-4 h-4"></i> Create or edit exams</a>
+  <a href="/teacher/grading" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800"><i data-lucide="clipboard-check" class="w-4 h-4"></i> Grading queue</a>
+  <a href="/teacher/monitoring" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800"><i data-lucide="video" class="w-4 h-4"></i> Live monitoring</a>
+</div>
+
+{% if recent_subs %}
+<div class="card p-5">
+  <h2 class="font-semibold text-[15px] mb-4">Recent submission scores</h2>
+  <div class="space-y-3">
+    {% for r in recent_subs[:6] %}
+      <div class="flex items-center gap-3 text-xs">
+        <span class="w-40 truncate font-medium">{{ r.student.name if r.student else '' }}</span>
+        <div class="bar-track flex-1"><div class="bar-fill {{ '' if r.sub.is_passed else 'bg-red-600' }}" style="width: {{ [r.sub.percentage, 2]|max }}%; {{ '' if r.sub.is_passed else 'background: var(--danger);' }}"></div></div>
+        <span class="w-10 text-right font-semibold">{{ r.sub.percentage|round(0)|int }}%</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card p-0 overflow-hidden">
+  <div class="px-5 py-4" style="border-bottom: 1px solid var(--border);"><h2 class="font-semibold text-[15px]">Recent student submissions</h2></div>
+  <table class="w-full text-left text-sm">
+    <thead><tr><th class="px-5 py-3">Student</th><th class="px-5 py-3">Exam</th><th class="px-5 py-3">Score</th><th class="px-5 py-3">Status</th><th class="px-5 py-3">Action</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for r in recent_subs %}
+        <tr>
+          <td class="px-5 py-3 font-semibold">{{ r.student.name if r.student else '' }} <span class="text-xs font-mono text-slate-400">({{ r.student.institutional_id if r.student else '' }})</span></td>
+          <td class="py-3">{{ r.exam.title if r.exam else '' }}</td>
+          <td class="px-5 py-3 font-bold">{{ r.sub.percentage }}%</td>
+          <td class="py-3"><span class="badge {{ 'badge-success' if r.sub.grading_status in ['graded','auto_graded'] else 'badge-warning' }}">{{ r.sub.grading_status|replace('_',' ')|title }}</span></td>
+          <td class="py-3"><a href="/teacher/grading/evaluate/{{ r.sub.id }}" class="text-blue-600 font-semibold hover:underline">Evaluate →</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="px-5 py-8 text-center text-slate-400">No submissions yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

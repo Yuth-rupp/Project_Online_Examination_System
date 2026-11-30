@@ -1,0 +1,173 @@
+{% set focus_mode = (self.focus()|trim) == '1' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} | {{ platform_name }}</title>
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  {% include "partials/design_system.html" %}
+  <script>
+    function shell() {
+      return {
+        collapsed: localStorage.getItem('sbCollapsed') === '1', mobile: false, notifOpen: false, userOpen: false,
+        paletteOpen: false, q: '', links: [], unread: {{ unread_count|default(0) }},
+        init() {
+          this.links = Array.from(document.querySelectorAll('[data-nav-link]')).map(function (a) { return { label: a.dataset.label, url: a.getAttribute('href') }; });
+          var self = this;
+          window.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); self.openPalette(); }
+            if (e.key === 'Escape') { self.paletteOpen = false; self.notifOpen = false; self.userOpen = false; self.mobile = false; }
+          });
+        },
+        toggleSidebar() {
+          if (window.innerWidth < 768) { this.mobile = !this.mobile; return; }
+          this.collapsed = !this.collapsed; localStorage.setItem('sbCollapsed', this.collapsed ? '1' : '0');
+        },
+        toggleDark() {
+          var on = !document.documentElement.classList.contains('dark');
+          document.documentElement.classList.toggle('dark', on); localStorage.setItem('darkMode', on ? 'true' : 'false');
+        },
+        get results() { var q = this.q.toLowerCase(); return this.links.filter(function (l) { return l.label.toLowerCase().indexOf(q) > -1; }); },
+        openPalette() { this.paletteOpen = true; this.q = ''; var s = this; this.$nextTick(function () { if (s.$refs.pq) s.$refs.pq.focus(); }); },
+        go(url) { window.location.href = url; },
+        markAll() {
+          var t = document.querySelector('meta[name="csrf-token"]').content, s = this;
+          fetch('/api/notifications/read-all', { method: 'POST', headers: { 'X-CSRF-Token': t } })
+            .then(function (r) { if (r.ok) s.unread = 0; }).catch(function () {});
+        }
+      };
+    }
+  </script>
+  {% block extra_head %}{% endblock %}
+</head>
+<!--{% block focus %}{% endblock %}-->
+<body x-data="shell()" :class="{ 'sb-collapsed': collapsed }" class="min-h-screen {{ 'focus-mode' if focus_mode else '' }}">
+  {% if focus_mode %}<style>.sidebar, .sb-overlay { display: none !important; } .shell-main { margin-left: 0 !important; }</style>{% endif %}
+
+  <div x-show="mobile" x-cloak @click="mobile = false" class="sb-overlay fixed inset-0 z-30 bg-slate-900/50 md:hidden" aria-hidden="true"></div>
+
+  <aside class="sidebar fixed inset-y-0 left-0 z-40 flex flex-col" :class="{ 'open': mobile }" aria-label="Main navigation">
+    <a href="{% block home_url %}/{% endblock %}" class="flex items-center gap-3 px-4 shrink-0" style="height: var(--topbar-h); border-bottom: 1px solid rgba(255,255,255,.08);">
+      <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: var(--blue);"><i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i></span>
+      <span class="brand-text leading-tight min-w-0">
+        <span class="block text-white font-semibold text-[15px] truncate">{{ platform_name }}</span>
+        <span class="block text-[11px] text-slate-400 truncate">{% block role_label %}Console{% endblock %}</span>
+      </span>
+    </a>
+    {% block sidebar_extra %}{% endblock %}
+    <nav class="flex-1 overflow-y-auto pb-4">{% block sidebar_nav %}{% endblock %}</nav>
+    <div class="p-3 shrink-0" style="border-top: 1px solid rgba(255,255,255,.08);">
+      <div class="flex items-center gap-3 px-1">
+        <span class="avatar shrink-0">{{ (user.name or '?')[:1]|upper }}</span>
+        <div class="sb-hide min-w-0 flex-1">
+          <div class="text-[13px] font-semibold text-white truncate">{{ user.name }}</div>
+          <div class="text-[11px] text-slate-400 font-mono truncate">{{ user.institutional_id }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="shell-main flex flex-col min-h-screen">
+    <header class="topbar sticky top-0 z-30 flex items-center gap-3 px-4 sm:px-6">
+      {% if not focus_mode %}
+        <button type="button" class="icon-btn" @click="toggleSidebar()" aria-label="Toggle navigation"><i data-lucide="panel-left" class="w-[18px] h-[18px]"></i></button>
+      {% else %}
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: var(--blue);"><i data-lucide="graduation-cap" class="w-4 h-4 text-white"></i></span>
+      {% endif %}
+      <nav class="crumbs flex-1" aria-label="Breadcrumb">
+        {% if not focus_mode %}<a href="{{ self.home_url() }}" class="hidden sm:inline hover:underline">{{ self.role_label() }}</a><span class="hidden sm:inline">/</span>{% endif %}
+        <strong>{{ self.header_title() }}</strong>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        {% if not focus_mode %}
+          <button type="button" class="icon-btn sm:w-auto sm:px-3 sm:gap-2" @click="openPalette()" aria-label="Quick search">
+            <i data-lucide="search" class="w-4 h-4"></i><span class="hidden sm:inline text-xs">Search</span><kbd class="hidden md:inline text-[10px] px-1.5 py-0.5 rounded border" style="border-color: var(--border);">Ctrl K</kbd>
+          </button>
+        {% endif %}
+        <button type="button" class="icon-btn" @click="toggleDark()" aria-label="Toggle theme"><i data-lucide="moon" class="i-moon w-4 h-4"></i><i data-lucide="sun" class="i-sun w-4 h-4"></i></button>
+
+        {% if not focus_mode %}
+        <div class="relative" @click.away="notifOpen = false">
+          <button type="button" class="icon-btn" @click="notifOpen = !notifOpen; userOpen = false" aria-label="Notifications" :aria-expanded="notifOpen">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span x-show="unread > 0" x-cloak x-text="unread > 9 ? '9+' : unread" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center"></span>
+          </button>
+          <div x-show="notifOpen" x-cloak x-transition.opacity class="dropdown absolute right-0 mt-2 w-[min(22rem,calc(100vw-2rem))] p-2 z-50">
+            <div class="flex items-center justify-between px-2 py-1.5">
+              <span class="text-xs font-semibold uppercase tracking-wide" style="color: var(--muted);">Notifications</span>
+              <button type="button" x-show="unread > 0" @click="markAll()" class="text-xs font-semibold text-blue-600 hover:underline">Mark all read</button>
+            </div>
+            <div class="max-h-80 overflow-y-auto space-y-1">
+              {% for n in recent_notifications %}
+                <div class="p-2.5 rounded-lg text-xs" :class="({{ 'false' if n.is_read else 'true' }} && unread > 0) ? 'bg-blue-50' : ''">
+                  <div class="font-semibold">{{ n.title }}</div>
+                  <div class="mt-0.5" style="color: var(--muted);">{{ n.body }}</div>
+                </div>
+              {% else %}
+                <div class="text-xs py-6 text-center" style="color: var(--muted);">You're all caught up</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="relative" @click.away="userOpen = false">
+          <button type="button" class="flex items-center gap-2 rounded-lg pl-1 pr-2 py-1 hover:bg-slate-100 dark:hover:bg-slate-800" @click="userOpen = !userOpen; notifOpen = false" aria-label="Account menu" :aria-expanded="userOpen">
+            <span class="avatar">{{ (user.name or '?')[:1]|upper }}</span>
+            <span class="hidden md:block text-left leading-tight">
+              <span class="block text-[13px] font-semibold">{{ user.name }}</span>
+              <span class="block text-[11px]" style="color: var(--muted);">{{ self.role_label() }}</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 hidden md:block" style="color: var(--muted);"></i>
+          </button>
+          <div x-show="userOpen" x-cloak x-transition.opacity class="dropdown absolute right-0 mt-2 w-64 p-2 z-50">
+            <div class="px-2.5 py-2 mb-1" style="border-bottom: 1px solid var(--border);">
+              <div class="text-sm font-semibold truncate">{{ user.name }}</div>
+              <div class="text-xs truncate" style="color: var(--muted);">{{ user.email }}</div>
+              <div class="text-[11px] font-mono mt-0.5" style="color: var(--muted);">{{ user.institutional_id }}</div>
+            </div>
+            {% block profile_links %}{% endblock %}
+            <button type="button" class="menu-item" @click="toggleDark()"><i data-lucide="moon" class="w-4 h-4"></i> Toggle dark mode</button>
+            <form method="POST" action="/auth/logout">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="menu-item text-red-600"><i data-lucide="log-out" class="w-4 h-4"></i> Sign out</button>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="flex-1 w-full mx-auto px-4 sm:px-6 py-6 space-y-6 {% block main_width %}max-w-7xl{% endblock %}">
+      {% block page_header %}
+        <div>
+          <h1 class="page-title">{{ self.header_title() }}</h1>
+          <p class="page-desc">{% block page_desc %}{% endblock %}</p>
+        </div>
+      {% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div x-show="paletteOpen" x-cloak class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="Quick search">
+    <div class="absolute inset-0 bg-slate-900/50" @click="paletteOpen = false"></div>
+    <div class="dropdown relative w-full max-w-lg overflow-hidden">
+      <div class="flex items-center gap-2 px-3" style="border-bottom: 1px solid var(--border);">
+        <i data-lucide="search" class="w-4 h-4" style="color: var(--muted);"></i>
+        <input x-ref="pq" x-model="q" @keydown.enter.prevent="results.length && go(results[0].url)" type="text" placeholder="Jump to a page..." class="w-full py-3 text-sm bg-transparent border-0" style="box-shadow:none;background:transparent;">
+      </div>
+      <ul class="max-h-72 overflow-y-auto p-2">
+        <template x-for="r in results" :key="r.url">
+          <li><a :href="r.url" class="menu-item" x-text="r.label"></a></li>
+        </template>
+        <li x-show="results.length === 0" class="text-xs text-center py-6" style="color: var(--muted);">No matching pages</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="toast-root" aria-live="polite"></div>
+  {% if flash %}<script>document.addEventListener('DOMContentLoaded', function () { showToast({{ flash.message|tojson }}, {{ ('error' if flash.category == 'error' else 'success')|tojson }}); });</script>{% endif %}
+  <script>lucide.createIcons();</script>
+</body>
+</html>

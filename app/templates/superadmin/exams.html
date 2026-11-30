@@ -1,0 +1,28 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}Exams Oversight{% endblock %}
+{% block header_title %}Global Exams Oversight{% endblock %}
+{% block content %}
+<div class="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Exam</th><th class="p-4">Code</th><th class="p-4">Status</th><th class="p-4">Submissions</th><th class="p-4">Action</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for r in rows %}
+        <tr>
+          <td class="p-4 font-bold">{{ r.exam.title }}</td>
+          <td class="p-4 font-mono text-xs">{{ r.exam.access_code }}</td>
+          <td class="p-4 uppercase text-xs font-bold">{{ r.exam.status }}</td>
+          <td class="p-4">{{ r.submissions }}</td>
+          <td class="p-4">
+            {% if r.exam.status != 'closed' %}
+              <form method="POST" action="/super-admin/exams/{{ r.exam.id }}/force-end">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-bold">Force End</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

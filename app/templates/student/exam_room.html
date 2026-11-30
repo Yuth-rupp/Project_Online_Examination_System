@@ -1,0 +1,69 @@
+{% extends "layouts/student_base.html" %}
+{% block title %}Pre-Exam Verification{% endblock %}
+{% block header_title %}Pre-Exam Verification{% endblock %}
+{% block page_desc %}Verify your camera and proctor key before entering the live examination.{% endblock %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-2">
+  <div class="card p-6 space-y-4">
+    <div class="text-xs font-semibold uppercase tracking-wide text-blue-600">Step 1 · Camera &amp; proctor key handshake</div>
+    <h2 class="text-xl font-bold">{{ exam.title }}</h2>
+    <p class="text-xs text-slate-500">Duration: {{ exam.duration_minutes }} mins · Questions: {{ q_count }} · Proctor Key: <code class="font-mono font-bold text-indigo-600">{{ proctor_key }}</code></p>
+
+    <video id="camPreview" autoplay muted playsinline class="w-full h-56 rounded-2xl bg-slate-900 object-cover"></video>
+    <div id="handshakeStatus" class="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-medium">
+      Click "Turn On Camera & Register Key" to request admission from your teacher, or enter directly if self-testing.
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button id="btnRegister" type="button" class="brand-gradient text-white px-5 py-2.5 rounded-xl text-sm font-semibold">Turn On Camera & Register Key</button>
+      <a id="btnEnterExam" href="/student/exams/{{ exam.id }}/start?proctor_key={{ proctor_key }}" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Enter Live Exam →</a>
+    </div>
+  </div>
+
+  <div class="card p-6 space-y-3 text-sm">
+    <h3 class="font-bold text-base">Academic Integrity Rules</h3>
+    <ul class="list-disc pl-5 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+      <li>Tab switching or minimizing the browser window is automatically logged as a proctoring flag.</li>
+      <li>Exceeding <strong>{{ exam.max_flags_allowed }}</strong> flags automatically flags your exam session for teacher review.</li>
+      <li>When your teacher approves your Proctor Key on <code>/teacher/monitoring</code>, live webcam snapshots stream automatically during the exam.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const csrf = document.querySelector('meta[name="csrf-token"]').content;
+const proctorKey = {{ proctor_key|tojson }};
+const examId = {{ exam.id }};
+const statusEl = document.getElementById('handshakeStatus');
+
+document.getElementById('btnRegister').addEventListener('click', async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    document.getElementById('camPreview').srcObject = stream;
+  } catch (e) {
+    statusEl.textContent = 'Camera unavailable — registering Proctor Key in tab-monitor mode...';
+  }
+  await fetch('/student/exams/register-proctor-key', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+    body: JSON.stringify({ exam_id: examId, proctor_key: proctorKey })
+  });
+  statusEl.className = 'p-3 rounded-xl bg-blue-50 text-blue-800 text-xs font-medium';
+  statusEl.textContent = 'Proctor Key registered (' + proctorKey + '). Waiting for teacher approval on /teacher/monitoring...';
+
+  const poller = setInterval(async () => {
+    const r = await fetch('/student/exams/proctor-key-status?proctor_key=' + encodeURIComponent(proctorKey));
+    const data = await r.json();
+    if (data.status === 'approved') {
+      clearInterval(poller);
+      statusEl.className = 'p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold';
+      statusEl.textContent = 'Approved by Teacher! You may now enter the Live Exam.';
+    } else if (data.status === 'denied') {
+      clearInterval(poller);
+      statusEl.className = 'p-3 rounded-xl bg-red-50 text-red-700 text-xs font-bold';
+      statusEl.textContent = 'Admission denied by proctor. Please contact your lecturer.';
+    }
+  }, 4000);
+});
+</script>
+{% endblock %}

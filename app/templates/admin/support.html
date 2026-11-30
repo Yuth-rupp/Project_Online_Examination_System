@@ -1,0 +1,25 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Support Tickets{% endblock %}
+{% block header_title %}Support Ticket Resolver{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  {% for r in rows %}
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <div><div class="font-bold">{{ r.ticket.subject }}</div><div class="text-xs text-slate-400">From {{ r.requester.name if r.requester else '' }} · {{ r.ticket.category }}</div></div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ 'bg-emerald-100 text-emerald-700' if r.ticket.status == 'resolved' else 'bg-amber-100 text-amber-700' }}">{{ r.ticket.status|upper }}</span>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300">{{ r.ticket.message }}</p>
+      {% if r.ticket.status != 'resolved' %}
+        <form method="POST" action="/admin/support/{{ r.ticket.id }}/resolve" class="flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input name="admin_reply" required placeholder="Write resolution reply..." class="flex-1 px-3 py-2 rounded-xl border text-xs dark:bg-slate-800">
+          <button class="admin-brand-gradient text-white px-4 py-2 rounded-xl text-xs font-bold">Resolve & Notify</button>
+        </form>
+      {% else %}
+        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-xs"><strong>Reply:</strong> {{ r.ticket.admin_reply }}</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

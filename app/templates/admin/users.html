@@ -1,0 +1,40 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Users{% endblock %}
+{% block header_title %}User Directory & Provisioning{% endblock %}
+{% block content %}
+<form method="POST" action="/admin/users/store" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 grid sm:grid-cols-5 gap-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="name" required placeholder="Full Name" class="px-3 py-2 rounded-xl border text-sm dark:bg-slate-800">
+  <input type="email" name="email" required placeholder="Email" class="px-3 py-2 rounded-xl border text-sm dark:bg-slate-800">
+  <input type="password" name="password" minlength="8" required placeholder="Temp Password" class="px-3 py-2 rounded-xl border text-sm dark:bg-slate-800">
+  <select name="role" class="px-3 py-2 rounded-xl border text-sm dark:bg-slate-800"><option value="student">Student</option><option value="teacher">Teacher</option><option value="admin">Admin</option></select>
+  <button class="admin-brand-gradient text-white rounded-xl text-sm font-bold">Provision User</button>
+</form>
+
+<div class="flex justify-end"><a href="/admin/users/export-csv" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Export Safe CSV</a></div>
+
+<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 dark:bg-slate-800 text-xs uppercase text-slate-500"><tr><th class="p-4">User</th><th class="p-4">ID</th><th class="p-4">Role</th><th class="p-4">Actions</th></tr></thead>
+    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+      {% for u in users %}
+        <tr>
+          <td class="p-4"><div class="font-bold">{{ u.name }}</div><div class="text-xs text-slate-400">{{ u.email }}</div></td>
+          <td class="p-4 font-mono text-xs">{{ u.institutional_id }}</td>
+          <td class="p-4 uppercase text-xs font-bold">{{ u.role }}</td>
+          <td class="p-4 flex gap-2">
+            <form method="POST" action="/admin/users/{{ u.id }}/toggle-status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="px-2.5 py-1 rounded-lg text-xs font-bold {{ 'bg-emerald-50 text-emerald-700' if u.is_active else 'bg-red-50 text-red-700' }}">{{ 'Active' if u.is_active else 'Disabled' }}</button>
+            </form>
+            <form method="POST" action="/admin/users/{{ u.id }}/force-password">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Reset Pass</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

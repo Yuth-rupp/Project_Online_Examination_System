@@ -1,0 +1,25 @@
+{% extends "layouts/teacher_base.html" %}
+{% block title %}Grading Queue{% endblock %}
+{% block header_title %}Submissions & Rubric Grading Queue{% endblock %}
+{% block content %}
+<div class="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+      <tr><th class="p-4">Student</th><th class="p-4">Exam</th><th class="p-4">Score</th><th class="p-4">Status</th><th class="p-4">Action</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for r in rows %}
+        <tr>
+          <td class="p-4"><div class="font-bold">{{ r.student.name if r.student else '' }}</div><div class="text-xs font-mono text-slate-400">{{ r.student.institutional_id if r.student else '' }}</div></td>
+          <td class="p-4">{{ r.exam.title if r.exam else '' }}</td>
+          <td class="p-4 font-bold">{{ r.sub.earned_points }}/{{ r.sub.total_points }} ({{ r.sub.percentage }}%)</td>
+          <td class="p-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ 'bg-emerald-100 text-emerald-700' if r.sub.grading_status == 'graded' else 'bg-amber-100 text-amber-700' }}">{{ r.sub.grading_status|replace('_', ' ')|title }}</span></td>
+          <td class="p-4"><a href="/teacher/grading/evaluate/{{ r.sub.id }}" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Evaluate</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="p-6 text-center text-slate-400">No submissions in queue.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

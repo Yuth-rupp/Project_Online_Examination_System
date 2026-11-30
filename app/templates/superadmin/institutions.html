@@ -1,0 +1,17 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}Institutions{% endblock %}
+{% block header_title %}Institutions Registry{% endblock %}
+{% block content %}
+<form method="POST" action="/super-admin/institutions/store" class="rounded-2xl bg-white border p-5 grid sm:grid-cols-4 gap-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="name" required placeholder="Institution Name" class="px-3 py-2 rounded-xl border text-sm">
+  <input name="code" required placeholder="Code (e.g. RUPP)" class="px-3 py-2 rounded-xl border text-sm uppercase">
+  <input name="domain" placeholder="Domain (optional)" class="px-3 py-2 rounded-xl border text-sm">
+  <button class="bg-blue-600 text-white rounded-xl text-sm font-bold">Add Institution</button>
+</form>
+<div class="grid sm:grid-cols-2 gap-4">
+  {% for i in institutions %}
+    <div class="rounded-2xl bg-white border p-5"><div class="font-bold">{{ i.name }}</div><div class="text-xs font-mono text-slate-400">{{ i.code }} · {{ i.domain or 'No domain' }}</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

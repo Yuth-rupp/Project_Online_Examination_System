@@ -1,0 +1,15 @@
+{% extends "layouts/teacher_base.html" %}
+{% block title %}Settings{% endblock %}
+{% block header_title %}Teacher Account Settings{% endblock %}
+{% block content %}
+<form method="POST" action="/teacher/settings" class="rounded-2xl bg-white border border-slate-200 p-6 max-w-xl space-y-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="name" value="{{ user.name }}" required class="w-full px-3.5 py-2.5 rounded-xl border text-sm">
+  <input name="telegram_username" value="{{ user.telegram_username or '' }}" placeholder="@telegram" class="w-full px-3.5 py-2.5 rounded-xl border text-sm">
+  <div class="grid sm:grid-cols-2 gap-3">
+    <input type="password" name="current_password" placeholder="Current Password" class="px-3.5 py-2.5 rounded-xl border text-sm">
+    <input type="password" name="new_password" placeholder="New Password (optional)" class="px-3.5 py-2.5 rounded-xl border text-sm">
+  </div>
+  <button class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">Update Settings</button>
+</form>
+{% endblock %}

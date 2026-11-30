@@ -1,0 +1,14 @@
+{% extends "layouts/teacher_base.html" %}
+{% block title %}Preview Exam{% endblock %}
+{% block header_title %}Exam Preview — {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  {% for q in questions %}
+    <div class="rounded-2xl bg-white border border-slate-200 p-5">
+      <div class="text-xs font-bold text-blue-600">Q{{ loop.index }} · {{ q.question_type|upper }} ({{ q.points }} pts)</div>
+      <p class="mt-1 font-medium text-sm">{{ q.prompt }}</p>
+      {% if q.correct_answer %}<div class="mt-2 text-xs text-emerald-700 font-semibold">Answer Key: {{ q.correct_answer }}</div>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "layouts/student_base.html" %}
+{% block title %}Hall Ticket{% endblock %}
+{% block header_title %}Official Examination Hall Ticket{% endblock %}
+{% block content %}
+<div class="rounded-2xl bg-white text-slate-900 border-2 border-slate-900 p-8 max-w-2xl mx-auto space-y-4">
+  <div class="flex justify-between items-center border-b pb-4">
+    <div>
+      <div class="text-xl font-black">{{ platform_name }}</div>
+      <div class="text-xs text-slate-500">Official Candidate Admit Card</div>
+    </div>
+    <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold print:hidden">Print Ticket</button>
+  </div>
+  <div class="grid grid-cols-2 gap-3 text-sm">
+    <div><span class="text-xs text-slate-500 block">Candidate Name</span><strong>{{ user.name }}</strong></div>
+    <div><span class="text-xs text-slate-500 block">Institutional ID</span><strong class="font-mono">{{ user.institutional_id }}</strong></div>
+    <div><span class="text-xs text-slate-500 block">Email</span><strong>{{ user.email }}</strong></div>
+    <div><span class="text-xs text-slate-500 block">Status</span><strong class="text-emerald-700">VERIFIED</strong></div>
+  </div>
+  <div class="pt-3 border-t">
+    <div class="text-xs font-bold uppercase text-slate-500 mb-2">Registered Examinations</div>
+    {% for e in exams %}
+      <div class="flex justify-between text-sm py-1.5 border-b border-slate-100">
+        <span>{{ e.title }}</span>
+        <span class="font-mono text-xs">{{ e.duration_minutes }} mins</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

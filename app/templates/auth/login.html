@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ platform_name }} - Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 font-sans antialiased h-screen overflow-hidden">
+  <div class="flex h-full w-full min-h-screen">
+    <!-- Left Panel: Branding (#14213D Scholarly Sanctuary) -->
+    <div class="hidden md:flex md:w-[45%] bg-[#14213D] text-white p-12 flex-col justify-between relative select-none">
+      <div class="flex items-center space-x-2.5 text-xl font-semibold tracking-wide">
+        <i class="fas fa-user-graduate"></i>
+        <span>{{ platform_name }}</span>
+      </div>
+
+      <div class="flex flex-col items-center justify-center text-center space-y-5 my-auto">
+        <div class="bg-white/10 p-5 rounded-full border border-white/10 shadow-lg w-20 h-20 flex items-center justify-center">
+          <i class="fas fa-graduation-cap text-3xl text-white"></i>
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight max-w-sm leading-tight">Empowering Academic Integrity</h1>
+        <p class="text-slate-300 text-sm max-w-xs font-light leading-relaxed">
+          Secure, professional and reliable examination management for modern institutions.
+        </p>
+      </div>
+
+      <div class="flex items-center space-x-10 text-xs text-blue-100 font-light opacity-90 border-t border-white/10 pt-6">
+        <div class="flex items-center space-x-2.5">
+          <div class="bg-white/10 p-2 rounded-lg"><i class="fas fa-lock text-xs w-3.5 text-center"></i></div>
+          <div class="flex flex-col">
+            <span class="font-medium text-white">Encrypted</span>
+            <span class="text-[10px] opacity-70">PBKDF2 + CSRF</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2.5">
+          <div class="bg-white/10 p-2 rounded-lg"><i class="fas fa-fingerprint text-xs w-3.5 text-center"></i></div>
+          <div class="flex flex-col">
+            <span class="font-medium text-white">Biometric</span>
+            <span class="text-[10px] opacity-70">Proctor Ready</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Login Form -->
+    <div class="w-full md:w-[55%] bg-white flex flex-col justify-between p-8 sm:p-12 md:p-16 overflow-y-auto">
+      <div></div>
+      <div class="w-full max-w-md mx-auto">
+        <h2 class="text-3xl font-semibold text-[#0F172A] mb-2">Welcome Back</h2>
+        <p class="text-sm text-gray-400 mb-7 font-light">Please enter your credentials to access the portal.</p>
+
+        {% if flash %}
+          <div class="mb-5 p-3 rounded-lg text-sm border-l-4 {{ 'bg-red-50 border-red-500 text-red-700' if flash.category == 'error' else 'bg-emerald-50 border-emerald-500 text-emerald-700' }}">
+            {{ flash.message }}
+          </div>
+        {% endif %}
+
+        <form id="auth_login_form" action="/auth/login" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="role" id="selected_role" value="student">
+
+          <!-- 4-Role Pill Switcher -->
+          <div class="bg-[#F4F6F9] p-1 rounded-lg flex justify-between gap-1 mb-7 text-[11px] font-bold tracking-wider uppercase text-gray-500">
+            <button type="button" class="role-btn w-full py-2 px-2 rounded-md text-center bg-[#14213D] text-white shadow-sm transition-all" data-role="student" data-email="student@examsystem.edu" data-pass="Student@1234">Student</button>
+            <button type="button" class="role-btn w-full py-2 px-2 rounded-md text-center hover:bg-gray-200 transition-all text-gray-500" data-role="teacher" data-email="teacher@examsystem.edu" data-pass="Teacher@1234">Teacher</button>
+            <button type="button" class="role-btn w-full py-2 px-2 rounded-md text-center hover:bg-gray-200 transition-all text-gray-500" data-role="admin" data-email="admin@examsystem.edu" data-pass="Admin@1234">Admin</button>
+            <button type="button" class="role-btn w-full py-2 px-2 rounded-md text-center hover:bg-gray-200 transition-all whitespace-nowrap text-gray-500" data-role="super_admin" data-email="superadmin@examsystem.edu" data-pass="Admin@1234">Super Admin</button>
+          </div>
+
+          <div class="mb-5">
+            <label class="block text-[10px] font-bold tracking-wider text-gray-500 uppercase mb-2">Email Address</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 text-xs"><i class="fa-regular fa-user"></i></span>
+              <input type="email" name="email" id="email_input" required value="student@examsystem.edu"
+                class="w-full pl-11 pr-4 py-3 bg-[#f0f2f5] border border-transparent rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all"
+                placeholder="j.doe@university.edu">
+            </div>
+          </div>
+
+          <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+              <label class="block text-[10px] font-bold tracking-wider text-gray-500 uppercase">Password</label>
+              <a href="/forgot-password" class="text-xs text-[#14213D] font-semibold hover:underline">Forgot Password?</a>
+            </div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 text-xs"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" name="password" id="password_input" required value="Student@1234"
+                class="w-full pl-11 pr-4 py-3 bg-[#f0f2f5] border border-transparent rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all">
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 bg-[#14213D] hover:bg-[#0E182D] text-white font-semibold rounded-lg shadow-md transition-all text-sm">
+            Sign In to Portal <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+          </button>
+        </form>
+
+        <p class="mt-6 text-center text-xs text-gray-500">
+          Don't have an institutional account?
+          <a href="/register" class="font-semibold text-[#14213D] hover:underline">Register now</a>
+        </p>
+
+        <div class="mt-6 rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-[11px] text-slate-500">
+          <div class="font-bold text-slate-700 mb-1">Demo credentials (select a role above to auto-fill)</div>
+          <div>Student: <code>student@examsystem.edu</code> / <code>Student@1234</code></div>
+          <div>Teacher: <code>teacher@examsystem.edu</code> / <code>Teacher@1234</code></div>
+          <div>Admin: <code>admin@examsystem.edu</code> / <code>Admin@1234</code> · SuperAdmin: <code>superadmin@examsystem.edu</code> / <code>Admin@1234</code></div>
+        </div>
+      </div>
+      <div class="text-center text-[11px] text-gray-400 pt-6">
+        Secured by {{ platform_name }} · FastAPI Security Hardened Engine
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.role-btn');
+    const roleInput = document.getElementById('selected_role');
+    const emailInput = document.getElementById('email_input');
+    const passInput = document.getElementById('password_input');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => {
+          b.classList.remove('bg-[#14213D]', 'text-white', 'shadow-sm');
+          b.classList.add('text-gray-500', 'hover:bg-gray-200');
+        });
+        btn.classList.add('bg-[#14213D]', 'text-white', 'shadow-sm');
+        btn.classList.remove('text-gray-500', 'hover:bg-gray-200');
+        roleInput.value = btn.dataset.role;
+        emailInput.value = btn.dataset.email;
+        passInput.value = btn.dataset.pass;
+      });
+    });
+  </script>
+</body>
+</html>

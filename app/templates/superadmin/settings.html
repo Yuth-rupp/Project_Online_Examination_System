@@ -1,0 +1,13 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}Global Settings{% endblock %}
+{% block header_title %}Global Platform Identity{% endblock %}
+{% block content %}
+<form method="POST" action="/super-admin/settings" class="rounded-2xl bg-white border p-6 max-w-xl space-y-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div>
+    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Platform Identity Name (Applied in Real-Time)</label>
+    <input name="site_name" value="{{ platform_name }}" required class="w-full px-3.5 py-2.5 rounded-xl border text-sm">
+  </div>
+  <button class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">Save Platform Identity</button>
+</form>
+{% endblock %}

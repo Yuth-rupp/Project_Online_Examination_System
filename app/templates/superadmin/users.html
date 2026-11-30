@@ -1,0 +1,42 @@
+{% extends "layouts/superadmin_base.html" %}
+{% block title %}User Management{% endblock %}
+{% block header_title %}Global User & Role Management{% endblock %}
+{% block content %}
+<form method="POST" action="/super-admin/admins/store" class="rounded-2xl bg-white border p-5 grid sm:grid-cols-5 gap-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="name" required placeholder="Full Name" class="px-3 py-2 rounded-xl border text-sm">
+  <input type="email" name="email" required placeholder="Email" class="px-3 py-2 rounded-xl border text-sm">
+  <input type="password" name="password" minlength="8" required placeholder="Password" class="px-3 py-2 rounded-xl border text-sm">
+  <select name="role" class="px-3 py-2 rounded-xl border text-sm"><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="student">Student</option><option value="super_admin">SuperAdmin</option></select>
+  <button class="bg-blue-600 text-white rounded-xl text-sm font-bold">Create User</button>
+</form>
+
+<div class="rounded-2xl bg-white border overflow-hidden">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">User</th><th class="p-4">ID</th><th class="p-4">Role</th><th class="p-4">Status</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for u in users %}
+        <tr>
+          <td class="p-4"><div class="font-bold">{{ u.name }}</div><div class="text-xs text-slate-400">{{ u.email }}</div></td>
+          <td class="p-4 font-mono text-xs">{{ u.institutional_id }}</td>
+          <td class="p-4">
+            <form method="POST" action="/super-admin/admins/{{ u.id }}/change-role" class="flex gap-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <select name="role" class="px-2 py-1 rounded-lg border text-xs">
+                {% for r in ['student','teacher','admin','super_admin'] %}<option value="{{ r }}" {{ 'selected' if u.role == r else '' }}>{{ r }}</option>{% endfor %}
+              </select>
+              <button class="px-2 py-1 rounded-lg bg-slate-900 text-white text-xs">Save</button>
+            </form>
+          </td>
+          <td class="p-4">
+            <form method="POST" action="/super-admin/admins/{{ u.id }}/toggle-status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="px-2.5 py-1 rounded-lg text-xs font-bold {{ 'bg-emerald-50 text-emerald-700' if u.is_active else 'bg-red-50 text-red-700' }}">{{ 'Active' if u.is_active else 'Disabled' }}</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
